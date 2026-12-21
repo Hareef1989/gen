@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>บันทึกการใช้เครื่องปั่นไฟ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f1f4f8;--card:#fff;--tx:#16212c;--mu:#52606d;--bd:#e0e5eb;--ac:#0b7285;--on:#fff;--sf:#eaf0f5;--sh:0 1.5px 0.4375rem rgba(20,35,55,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151a;--card:#1a2129;--tx:#eef2f6;--mu:#a5b0bc;--bd:#2b343e;--sf:#232c35;--sh:none}}
+:root[data-theme="dark"]{--bg:#10151a;--card:#1a2129;--tx:#eef2f6;--mu:#a5b0bc;--bd:#2b343e;--sf:#232c35;--sh:none}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:0.7438rem/1.5 system-ui,"Noto Sans Thai","Sarabun",sans-serif}
+.wrap{max-width:33.25rem;margin:0 auto;padding:0.6125rem 0.6125rem 4.8125rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:0.4375rem;margin-bottom:0.525rem}
+h1{font-size:0.9625rem;margin:0;line-height:1.25}.sub{color:var(--mu);font-size:0.6125rem;margin:1.5px 0 0}
+.gear{flex:none;width:2.1rem;height:2.1rem;border-radius:0.6125rem;border:1px solid var(--bd);background:var(--card);font-size:0.9625rem;box-shadow:var(--sh)}
+.tabs{display:flex;gap:0.35rem;overflow-x:auto;padding:1.5px 1.5px 0.4375rem;scrollbar-width:none}
+.tab{flex:none;display:flex;align-items:center;gap:0.35rem;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:43.7062rem;padding:0.3937rem 0.7rem;font:inherit;font-size:0.7rem;font-weight:600;box-shadow:var(--sh)}
+.tab i{width:0.525rem;height:0.525rem;border-radius:50%;background:var(--c)}
+.tab.on{background:var(--c);border-color:var(--c);color:#fff}.tab.on i{background:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0.4375rem;margin:0.175rem 0 0.525rem}
+.stat{background:var(--card);border-radius:0.7rem;padding:0.5687rem 0.6125rem;box-shadow:var(--sh);border:1px solid var(--bd)}
+.stat b{display:block;font-size:1.05rem;line-height:1.2}.stat span{color:var(--mu);font-size:0.6125rem}
+.stat em{font-style:normal;font-size:0.875rem;display:block;margin-bottom:1.5px}
+.hint{background:var(--sf);border-left:0.2188rem solid var(--ac);border-radius:0.525rem;padding:0.4375rem 0.6125rem;font-size:0.6562rem;margin-bottom:0.525rem}
+.bar{display:flex;gap:0.4375rem;margin-bottom:0.525rem}
+input,select{width:100%;font:inherit;font-size:0.7438rem;color:var(--tx);background:var(--card);border:1.5px solid var(--bd);border-radius:0.6125rem;padding:0.525rem 0.6125rem;min-height:2.1875rem}
+input:focus,select:focus{outline:none;border-color:var(--ac)}
+.btn{border:1.5px solid var(--bd);border-radius:0.6125rem;padding:0.525rem 0.7rem;font:inherit;font-weight:600;background:var(--card);color:var(--tx);min-height:2.1875rem;white-space:nowrap}
+.card{background:var(--card);border-radius:0.7rem;border-left:0.3063rem solid var(--c);padding:0.5687rem 0.6562rem;margin-bottom:0.4375rem;box-shadow:var(--sh);border-top:1px solid var(--bd);border-right:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.card .t{display:flex;justify-content:space-between;align-items:flex-start;gap:0.4375rem}
+.ttl{font-size:0.7875rem;font-weight:700;line-height:1.3}.lc{margin-right:0.2625rem}
+.dt{color:var(--mu);font-size:0.6562rem;white-space:nowrap}
+.card .m{font-size:0.7rem;margin-top:0.2188rem}.card .s{color:var(--mu);font-size:0.6562rem;margin-top:0.175rem}
+.tag{display:inline-block;font-size:0.6125rem;font-weight:700;border-radius:0.35rem;padding:1.5px 0.4375rem;background:var(--c);color:#fff;margin-bottom:0.2625rem}
+.empty{text-align:center;color:var(--mu);padding:1.575rem 0.35rem;font-size:0.7875rem}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(0.7rem + env(safe-area-inset-bottom,0px));background:var(--ac);color:var(--on);border:0;border-radius:43.7062rem;padding:0.7rem 1.4rem;font:inherit;font-weight:700;font-size:0.8313rem;box-shadow:0 0.35rem 0.9625rem rgba(0,0,0,.28);white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:33.25rem;max-height:94%;overflow:auto;border-radius:1.05rem 1.05rem 0 0;border-top:0.35rem solid var(--ac);padding:0.7rem 0.7rem calc(0.875rem + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 0.2625rem;font-size:0.9187rem}
+label{display:block;font-size:0.6562rem;font-weight:600;margin:0.525rem 0 0.2188rem}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:0.4375rem}
+.calc{background:var(--sf);border-radius:0.6125rem;padding:0.525rem 0.6125rem;margin-top:0.525rem;font-size:0.7rem;font-weight:600}
+.chk{display:flex;gap:0.525rem;align-items:center;margin:0.525rem 0 1.5px;font-size:0.7438rem;font-weight:600;background:var(--card);border:1.5px solid var(--bd);border-radius:0.6125rem;padding:0.525rem 0.6125rem}
+.chk input{width:1.05rem;height:1.05rem;min-height:0;accent-color:var(--ac)}
+.act{display:flex;gap:0.4375rem;margin-top:0.7875rem}.act .btn{flex:1}.pri{background:var(--ac);color:var(--on);border-color:var(--ac);flex:2!important;font-size:0.7875rem}
+.toast{position:fixed;top:calc(0.6125rem + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#1d2b36;color:#fff;border-radius:0.525rem;padding:0.4813rem 0.875rem;font-size:0.7rem;z-index:9;display:none}
+.seg{display:flex;gap:0.35rem;margin-bottom:0.525rem}
+.seg button{flex:1;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:0.6125rem;padding:0.4813rem 0.35rem;font:inherit;font-size:0.7rem;font-weight:700;box-shadow:var(--sh)}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:0.4375rem;margin:0.525rem 0}
+.chip{text-align:left;border:1.5px solid var(--c);border-left-width:0.3063rem;background:var(--card);color:var(--tx);border-radius:0.6125rem;padding:0.4375rem 0.525rem;font:inherit}
+.chip b{display:block;font-size:0.7438rem}.chip span{font-size:0.6125rem;color:var(--mu)}
+.chip.done{background:var(--c)}.chip.done b,.chip.done span{color:#fff}
+.bad{color:#e03131;font-weight:600}
+#ck_items .chk{margin:0.2625rem 0 0}
+.today{font-size:0.8125rem;font-weight:600;color:var(--ac);margin-top:0.125rem}#fbar>*{flex:1}#fbar #fmode{flex:0 0 38%}
+.ibtn{flex:none;width:2.375rem;height:2.375rem;display:grid;place-items:center;border:0;border-radius:0.75rem;background:var(--ac);color:var(--on);box-shadow:var(--sh);padding:0}.ibtn:active{transform:scale(.95)}
+#ck_items{display:grid;grid-template-columns:1fr 1fr;gap:0.3125rem}#ck_items .chk{margin:0}
+.bar2{flex:1;height:0.5rem;background:var(--bd);border-radius:6.1875rem;overflow:hidden}.bar2 i{display:block;height:100%;border-radius:6.1875rem;animation:grow .7s ease-out;transition:width .35s,background .35s}
+@keyframes grow{from{width:0}}
+.prog{display:flex;align-items:center;gap:0.5rem;margin:0.25rem 0 0.5rem;font-weight:700}
+.gg{display:flex;align-items:center;gap:0.5rem;margin-top:0.3125rem}.gg span{flex:0 0 4rem}.gg b{flex:0 0 3.75rem;text-align:right}
+.mprog{margin:0.125rem 0 0.625rem}.mp-t{font-weight:700;margin-bottom:0.25rem}
+.ov.on{animation:fade .2s}@keyframes fade{from{opacity:0}}
+.ov.on .sheet{animation:slide .3s cubic-bezier(.2,.8,.2,1)}@keyframes slide{from{transform:translateY(2.25rem);opacity:.3}}
+.btn:active,.tab:active,.ibtn:active{transform:scale(.95)}.fab:active{transform:translateX(-50%) scale(.95)}
+.pulse{animation:pulse .6s}@keyframes pulse{0%{transform:scale(1)}40%{transform:scale(1.03);box-shadow:0 0 0 0.25rem rgba(43,138,62,.25)}100%{transform:scale(1)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}#fx span{position:absolute;bottom:-1.25rem;animation:rise 1.7s ease-out forwards}
+@keyframes rise{to{transform:translate(var(--dx),-88vh) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card{display:grid;grid-template-columns:auto 1fr;column-gap:0.625rem;padding:0.625rem 0.75rem 0.5625rem 0.625rem;border-radius:0.875rem}
+.dtile{width:2.875rem;border-radius:0.6875rem;background:var(--sf);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0.4375rem 0;align-self:start;color:var(--c)}
+.dtile b{font-size:1.3125rem;line-height:1;font-weight:800}.dtile small{font-size:0.5938rem;color:var(--mu);margin-top:0.1875rem;white-space:nowrap}
+.cbody{min-width:0}.r1{display:flex;align-items:center;gap:0.4375rem;flex-wrap:wrap}.r1 .tag{margin:0}
+.ttl2{font-size:0.8438rem;font-weight:700;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:0.125rem 0.4375rem;font-size:0.6875rem;color:var(--mu);margin-top:0.3125rem}.meta i{font-style:normal;opacity:.5}
+.note2{font-size:0.6875rem;color:var(--mu);margin-top:0.1875rem}
+.cfoot{grid-column:1/-1;border-top:1px dashed var(--bd);margin-top:0.5rem;padding-top:0.4375rem;display:flex;align-items:baseline;gap:0.5rem;flex-wrap:wrap}
+.cfoot b{font-size:0.9375rem}.cfoot small{color:var(--mu);font-size:0.6875rem}
+
+html{font-size:clamp(16px,.55vw + 12px,24px)}
+#list{display:grid;grid-template-columns:1fr;gap:.6rem}#list>.card{margin:0}.empty{grid-column:1/-1}
+@media (min-width:720px){
+  .wrap{max-width:min(78rem,96vw);padding:1.4rem 1.6rem 6rem}
+  .grid{grid-template-columns:repeat(4,1fr);gap:.7rem}
+  .chips{grid-template-columns:repeat(4,1fr)}
+  #list{grid-template-columns:repeat(auto-fill,minmax(24rem,1fr));gap:.7rem}
+  .bar input{max-width:30rem}
+  #fbar{max-width:34rem}
+  .ov{align-items:center;padding:1rem}
+  .sheet{max-width:36rem;max-height:92vh;border-radius:1.1rem}
+  .fab{left:auto;right:1.6rem;transform:none;bottom:calc(1.4rem + env(safe-area-inset-bottom,0px))}.fab:active{transform:scale(.95)}
+  .tab:hover,.btn:hover,.ibtn:hover,.seg button:hover{filter:brightness(1.06)}
+  .card{cursor:pointer;transition:transform .15s,box-shadow .15s}.card:hover{transform:translateY(-2px);box-shadow:0 .5rem 1.2rem rgba(0,0,0,.14)}
+}
+@media (min-width:1100px){.hint{max-width:46rem}}
+@media (max-width:359px){html{font-size:14.5px}.grid{grid-template-columns:1fr 1fr}}
+@media (max-height:520px) and (orientation:landscape){.sheet{max-height:98vh}.fab{padding:.5rem 1.2rem}}
+</style></head><body>
+<div class="wrap">
+  <div class="head"><div><h1>⚡ บันทึกการใช้เครื่องปั่นไฟ</h1><div class="today" id="today"></div><p class="sub" id="mode">กำลังโหลดข้อมูล…</p></div><button class="ibtn" id="bat" aria-label="เช็กแบตเตอรี่" title="เช็กแบตเตอรี่"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3"/><path d="M11.2 9 9 12.5h3L9.8 16"/></svg></button></div>
+  <div class="seg" id="seg"><button data-v="use" class="on">📋 บันทึกการใช้งาน</button><button data-v="chk">🔧 ตรวจเช็กรายเดือน</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="usev">
+  <div class="bar" id="fbar"><select id="fmode"><option value="all">📅 ทุกวัน</option><option value="day">เฉพาะวัน</option><option value="mon">เฉพาะเดือน</option><option value="yr">เฉพาะปี</option></select><input type="date" id="fday" style="display:none"><input type="month" id="fmon" style="display:none"><select id="fyr" style="display:none"></select></div>
+  <div class="sub" id="fcap" style="margin:-.25rem .125rem .5rem"></div>
+  <div class="grid" id="stats"></div>
+  <div class="hint" id="hint" style="display:none">⚠️ ชั่วโมงทำงานสะสมครบ 50–100 ชม. ให้เปลี่ยนถ่ายน้ำมันเครื่อง</div></div>
+  <div id="chkv" style="display:none"><label style="margin-top:0">เดือนที่ตรวจ</label><input type="month" id="mon"><div class="chips" id="chips"></div><div class="mprog"><div class="mp-t" id="mp_t"></div><div class="bar2"><i id="mp_b" style="width:0"></i></div></div></div>
+  <div class="bar"><input id="q" type="search" placeholder="🔍 ค้นหา JB / สถานที่ / ทีม"><button class="btn" id="xl">📥 Excel</button></div>
+  <div id="list"></div>
+</div>
+<button class="fab" id="add">＋ บันทึกการใช้งาน</button>
+
+<div class="ov" id="ov"><div class="sheet" id="sheet">
+  <h2 id="ft">บันทึกการใช้งาน</h2>
+  <div class="r2">
+    <div><label>พื้นที่</label><select id="f_area"></select></div>
+    <div><label>วันที่ใช้</label><input type="date" id="f_date"></div>
+  </div>
+  <label class="chk" id="fillrow"><input type="checkbox" id="f_fill"> ⛽ เติมน้ำมันอย่างเดียว</label>
+  <div class="r2">
+      <div><label>เลข JB</label><input id="f_jb" placeholder="JB26-xxxxxxx"></div>
+      <div><label>Location</label><input id="f_loc" placeholder="9802-53"></div>
+    </div>
+    <label>ชื่อสถานที่ / Node</label><input id="f_node" placeholder="เช่น ชุมสายออมทอง">
+  <div id="run">
+    <div class="r2">
+      <div><label>เวลาเริ่ม</label><input type="time" id="f_s"></div>
+      <div><label>เวลาสิ้นสุด</label><input type="time" id="f_e"></div>
+    </div>
+    <div class="calc" id="calc"></div>
+  </div>
+  <label>ทีม</label><input id="f_team" placeholder="เช่น RON-YLA007">
+  <label>ประเภทน้ำมัน</label><select id="f_fuel"><option value="">เลือกประเภทน้ำมัน</option><option>แก๊สโซฮอล์ 95</option><option>แก๊สโซฮอล์ 91</option><option>ดีเซล</option><option>อื่นๆ</option></select>
+  <div class="r2">
+    <div><label>เติมกี่ลิตร</label><input type="number" inputmode="decimal" step="0.01" id="f_fl"></div>
+    <div><label>จำนวนกี่บาท</label><input type="number" inputmode="decimal" step="0.01" id="f_amt"></div>
+  </div>
+  <div id="lvlrow" style="display:none"><label>🛢️ ปริมาณน้ำมันล่าสุด</label><div class="r2"><input type="number" inputmode="decimal" step="0.1" id="f_lv" placeholder="เช่น 85"><select id="f_lu"><option value="%">% (เปอร์เซ็นต์ถัง)</option><option value="ลิตร">ลิตร</option></select></div></div>
+  <label>หมายเหตุ</label><input id="f_note" placeholder="เช่น เหลือแกลลอน 20 ลิตร">
+  <div class="act"><button class="btn" id="cancel">ยกเลิก</button><button class="btn" id="del" style="display:none;color:#e03131">ลบ</button><button class="btn pri" id="save">บันทึก</button></div>
+</div></div>
+
+<div class="ov" id="ov3"><div class="sheet" id="sheet3">
+  <h2 id="ct">แบบตรวจเช็กเครื่องปั่นไฟ</h2>
+  <div class="r2"><div><label>พื้นที่</label><select id="c_area"></select></div><div><label>วันที่ตรวจ</label><input type="date" id="c_date"></div></div>
+  <label>ชื่อผู้ตรวจ</label><input id="c_insp" placeholder="พิมพ์ชื่อผู้ตรวจ">
+  <label>ระดับน้ำมัน (%)</label><input type="number" inputmode="numeric" min="0" max="100" id="c_level" placeholder="เช่น 100">
+  <label>รายการตรวจเช็ก</label><div class="prog"><div class="bar2"><i id="c_bar" style="width:0"></i></div><span id="c_pt">0/9</span></div><div id="ck_items"></div>
+  <button class="btn" id="c_all" type="button" style="margin-top:.625rem;width:100%">✓ ปกติทั้งหมด</button>
+  <label class="chk" style="margin-top:.75rem"><input type="checkbox" id="c_oil"> 🛢️ เปลี่ยนน้ำมันเครื่องแล้ว</label>
+  <label>สรุปผลดำเนินการ</label><input id="c_sum" placeholder="เช่น ทุกอย่างปกติ / เปลี่ยนน้ำมันเครื่อง">
+  <div class="calc" id="c_info"></div>
+  <div class="act"><button class="btn" id="c_cancel">ยกเลิก</button><button class="btn" id="c_del" style="display:none;color:#e03131">ลบ</button><button class="btn pri" id="c_save">บันทึก</button></div>
+</div></div>
+<div class="ov" id="ov4"><div class="sheet">
+  <h2>🔋 แบตเตอรี่ลิเธียม อยู่ได้อีกกี่ชั่วโมง</h2>
+  <div class="r2">
+    <div><label>ความจุรวม (Ah)</label><input type="number" inputmode="decimal" step="0.1" id="b_ah"></div>
+    <div><label>กระแสโหลด (A)</label><input type="number" inputmode="decimal" step="0.01" id="b_a" placeholder="เช่น 1.93"></div>
+  </div>
+  <label>ความจุคงเหลือ (%)</label><input type="number" inputmode="decimal" step="1" min="0" max="100" id="b_p" placeholder="เช่น 61">
+  <div class="calc" id="b_res" style="line-height:1.7"></div>
+  <div class="act"><button class="btn pri" id="b_close">ปิด</button></div>
+</div></div>
+<div id="fx"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const AREAS=["ปัตตานี","ยะลา","นราธิวาส","เบตง","ชุมสาย"];
+const COL={"ทั้งหมด":"#0b7285","ปัตตานี":"#2b8a3e","ยะลา":"#1971c2","นราธิวาส":"#862e9c","เบตง":"#d9480f","ชุมสาย":"#c2255c"};
+const MON=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+let RATE=1.45,rows=[],chk=[],view="use",month=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,7),area="ทั้งหมด",q="",editId=null,editCid=null,col=null,col2=null,ready=false;
+const $=s=>document.querySelector(s);
+const fmt=(n,d=1)=>Number(n||0).toLocaleString("th-TH",{maximumFractionDigits:d});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mins=(s,e)=>{if(!s||!e)return 0;const[a,b]=s.split(":").map(Number),[c,d]=e.split(":").map(Number);let m=c*60+d-a*60-b;return m<0?m+1440:m};
+const hm=m=>m>=60?Math.floor(m/60)+" ชม. "+(m%60)+" นาที":m+" นาที";
+const dstr=s=>{const[y,m,d]=(s||"").split("-");return d?`${+d} ${MON[m-1]} ${+y+543}`:""};
+const usedOf=r=>r.used!=null?r.used:(r.minutes||0)/60*RATE;
+const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)};
+const LS="gen-usage-v1";
+const lsLoad=()=>{try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(rows))}catch(e){}};
+
+(async()=>{
+  await 0;
+  try{
+    const db=window.claude&&await claude.use("db");
+    if(db){col=db.collection("usage");col2=db.collection("checks");
+      col2.onSnapshot(s=>{chk=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+      col.onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));ready=true;$("#mode").textContent="ข้อมูลแชร์ร่วมกันทุกคน";render()},()=>{});return}
+  }catch(e){}
+  chk=ls2Load();rows=lsLoad();ready=true;$("#mode").textContent="เก็บข้อมูลในเครื่องนี้เท่านั้น";render();
+})();
+
+function render(){
+  if(view==="chk"&&area==="ชุมสาย")area="ทั้งหมด";
+  document.documentElement.style.setProperty("--ac",COL[area]);
+  $("#tabs").innerHTML=["ทั้งหมด",...(view==="chk"?CAREAS:AREAS)].map(a=>`<button class="tab ${a===area?"on":""}" data-a="${a}" style="--c:${COL[a]}"><i></i>${a}</button>`).join("");
+  document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  $("#usev").style.display=view==="use"?"block":"none";$("#chkv").style.display=view==="chk"?"block":"none";
+  $("#add").textContent=view==="use"?"＋ บันทึกการใช้งาน":"＋ บันทึกการตรวจเช็ก";
+  view==="use"?renderUse():renderChk();
+}
+function renderUse(){
+  const k=q.trim().toLowerCase();
+  const list=rows.filter(r=>inF(r)&&(area==="ทั้งหมด"||r.area===area)&&(!k||[r.jb,r.loc,r.node,r.team,r.fuel,r.note].join(" ").toLowerCase().includes(k)))
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.ts||0)-(a.ts||0));
+  $("#fday").style.display=fmode==="day"?"":"none";$("#fmon").style.display=fmode==="mon"?"":"none";$("#fyr").style.display=fmode==="yr"?"":"none";
+  $("#fmode").value=fmode;$("#fday").value=fday;$("#fmon").value=fmon;
+  const cy=todayS().slice(0,4),ys=[...new Set([...rows.map(r=>(r.date||"").slice(0,4)),cy,fyr])].filter(Boolean).sort().reverse();
+  $("#fyr").innerHTML=ys.map(y=>`<option value="${y}">พ.ศ. ${+y+543}</option>`).join("");$("#fyr").value=fyr||cy;
+  const lab=fmode==="day"?dstr(fday):fmode==="mon"?(fmon?`${MON[+fmon.slice(5)-1]} ${+fmon.slice(0,4)+543}`:""):fmode==="yr"?`ปี ${+fyr+543}`:"";
+  $("#fcap").textContent=fmode==="all"?"":`🔎 แสดงเฉพาะ ${lab} · ${list.length} รายการ`;
+  const m=list.reduce((s,r)=>s+(r.minutes||0),0),used=list.reduce((s,r)=>s+usedOf(r),0);
+  const fill=list.reduce((s,r)=>s+(+r.filled||0),0),amt=list.reduce((s,r)=>s+(+r.amount||0),0),n=list.filter(r=>!r.fillOnly).length;
+  const stHtml=(area==="ชุมสาย"?SM(list,fill,amt):[["🔢",n+" ครั้ง","จำนวนครั้งที่ใช้งาน"],["⏱️",fmt(m/60,1)+" ชม.","เวลาเดินเครื่องรวม"],["⛽",fmt(used,1)+" ลิตร","น้ำมันที่ใช้ (ประมาณ)"],["💰",fmt(amt,0)+" บาท","เติมแล้ว "+fmt(fill,1)+" ลิตร"]])
+    .map(x=>`<div class="stat"><em>${x[0]}</em><b>${x[1]}</b><span>${x[2]}</span></div>`).join("");
+  if(setH($("#stats"),stHtml))countUp();
+  const ha=area==="ทั้งหมด"?CAREAS:area==="ชุมสาย"?[]:[area];
+  if(ha.length){const hv=ha.map(a=>({a,h:hrs(a)}));
+    setH($("#hint"),"⏱️ <b>ชั่วโมงสะสมหลังเปลี่ยนน้ำมันเครื่องล่าสุด</b> <small>(เป้าเปลี่ยนที่ 50 ชม.)</small>"+hv.map(x=>{const p=Math.min(x.h/50,1)*100,c=x.h>=50?"#e03131":x.h>=40?"#f08c00":"#2b8a3e";return `<div class="gg"><span>${x.h>=50?"⚠️ ":""}${x.a}</span><div class="bar2"><i style="width:${p}%;background:${c}"></i></div><b>${fmt(x.h,1)} ชม.</b></div>`}).join("")+(hv.some(x=>x.h>=50)?"<div>⚠️ ครบ 50 ชม. ควรเปลี่ยนถ่ายน้ำมันเครื่อง</div>":""));
+    $("#hint").style.display="block"}else $("#hint").style.display="none";
+  $("#list").innerHTML=!ready?'<div class="empty">กำลังโหลด…</div>':list.length?list.map(cardU).join(""):(fmode!=="all"?'<div class="empty">ไม่พบรายการในช่วงเวลาที่เลือก</div>':'<div class="empty">ยังไม่มีรายการ<br>กดปุ่ม ＋ ด้านล่างเพื่อบันทึก</div>');
+}
+$("#tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){area=b.dataset.a;render()}};
+$("#q").oninput=e=>{q=e.target.value;render()};
+$("#list").onclick=e=>{const c=e.target.closest(".card");if(c)c.dataset.cid?openChk(c.dataset.cid):openForm(c.dataset.id)};
+$("#add").onclick=()=>view==="use"?openForm(null):openChk(null);
+$("#cancel").onclick=()=>$("#ov").classList.remove("on");
+$("#ov").onclick=e=>{if(e.target.id==="ov")e.target.classList.remove("on")};
+$("#f_area").innerHTML=AREAS.map(a=>`<option>${a}</option>`).join("");
+$("#f_area").onchange=()=>{$("#sheet").style.setProperty("--ac",COL[$("#f_area").value]);calc()};
+
+const F=["jb","loc","node","s","e","team","fuel","fl","amt","note"];
+function calc(){const fo=$("#f_fill").checked,sm=$("#f_area").value==="ชุมสาย";$("#fillrow").style.display=sm?"none":"";$("#lvlrow").style.display=sm?"block":"none";$("#run").style.display=(fo||sm)?"none":"block";const m=mins($("#f_s").value,$("#f_e").value);
+  $("#calc").textContent=`⏱️ ${hm(m)} · ⛽ ใช้น้ำมัน ≈ ${fmt(m/60*RATE,2)} ลิตร`}
+["f_fill","f_s","f_e"].forEach(i=>$("#"+i).addEventListener("input",calc));
+
+function openForm(id){
+  editId=id;const r=rows.find(x=>x.id===id)||{};
+  $("#ft").textContent=id?"แก้ไขรายการ":"บันทึกการใช้งาน";
+  let last="";try{last=localStorage.getItem("gen-last-area")||""}catch(e){}
+  $("#f_area").value=r.area||(area!=="ทั้งหมด"?area:last||AREAS[0]);$("#f_area").onchange();
+  $("#f_date").value=r.date||new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  $("#f_fill").checked=!!r.fillOnly;
+  const v={jb:r.jb,loc:r.loc,node:r.node,s:r.start,e:r.end,team:r.team,fuel:r.fuel,fl:r.filled,amt:r.amount,note:r.note};
+  F.forEach(k=>$("#f_"+k).value=v[k]??"");$("#f_lv").value=r.lvl??"";$("#f_lu").value=r.lvlUnit||"%";
+  $("#del").style.display=id?"block":"none";calc();$("#ov").classList.add("on");
+}
+$("#save").onclick=async()=>{
+  const sm=$("#f_area").value==="ชุมสาย",fo=sm||$("#f_fill").checked,s=sm?"":$("#f_s").value,e=sm?"":$("#f_e").value;
+  if(!fo&&(!s||!e))return toast("กรุณาใส่เวลาเริ่มและสิ้นสุด");
+  if(fo&&!(+$("#f_fl").value)&&!(sm&&$("#f_lv").value!==""))return toast(sm?"กรุณาใส่ปริมาณน้ำมันล่าสุดหรือจำนวนที่เติม":"กรุณาใส่จำนวนน้ำมันที่เติม");
+  const old=rows.find(x=>x.id===editId)||{},mn=fo?0:mins(s,e),rate=old.rate||RATE;
+  const rec={area:$("#f_area").value,date:$("#f_date").value,fillOnly:fo,jb:$("#f_jb").value.trim(),loc:$("#f_loc").value.trim(),node:$("#f_node").value.trim(),
+    start:fo?"":s,end:fo?"":e,minutes:mn,rate,used:+(mn/60*rate).toFixed(3),team:$("#f_team").value.trim(),fuel:$("#f_fuel").value,
+    filled:+$("#f_fl").value||0,amount:+$("#f_amt").value||0,note:$("#f_note").value.trim(),lvl:sm&&$("#f_lv").value!==""?+$("#f_lv").value:null,lvlUnit:$("#f_lu").value,ts:old.ts||Date.now()};
+  const id=editId||"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  try{
+    if(col)await col.doc(id).set(rec);
+    else{const o={...rec,id},i=rows.findIndex(x=>x.id===id);i<0?rows.push(o):rows[i]=o;lsSave();render()}
+    try{localStorage.setItem("gen-last-area",rec.area)}catch(e){}
+    $("#ov").classList.remove("on");toast("บันทึกแล้ว ✓");buzz(20);
+  }catch(err){toast("บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง")}
+};
+$("#del").onclick=async()=>{
+  if(!confirm("ลบรายการนี้?"))return;
+  try{if(col)await col.doc(editId).delete();else{rows=rows.filter(x=>x.id!==editId);lsSave();render()}
+    $("#ov").classList.remove("on");toast("ลบแล้ว")}catch(e){toast("ลบไม่สำเร็จ")}
+};
+const DAYS=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"],MONF=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+function setToday(){const d=new Date();$("#today").textContent=`📅 วัน${DAYS[d.getDay()]}ที่ ${d.getDate()} ${MONF[d.getMonth()]} พ.ศ. ${d.getFullYear()+543}`}
+setToday();document.addEventListener("visibilitychange",setToday);
+let fmode="all",fday="",fmon="",fyr="";
+const inF=r=>fmode==="all"||(fmode==="day"?r.date===fday:fmode==="mon"?(r.date||"").startsWith(fmon):(r.date||"").startsWith(fyr));
+$("#fmode").onchange=e=>{fmode=e.target.value;const t=todayS();if(fmode==="day"&&!fday)fday=t;if(fmode==="mon"&&!fmon)fmon=t.slice(0,7);if(fmode==="yr"&&!fyr)fyr=t.slice(0,4);render()};
+$("#fday").onchange=e=>{fday=e.target.value;render()};
+$("#fmon").onchange=e=>{fmon=e.target.value;render()};
+$("#fyr").onchange=e=>{fyr=e.target.value;render()};
+function batCalc(){
+  const ah=+$("#b_ah").value,a=+$("#b_a").value,pv=$("#b_p").value,p=+pv,out=$("#b_res");
+  if(!(ah>0)||!(a>0)||pv===""||p<0||p>100){out.textContent="กรอกความจุรวม กระแสโหลด และความจุคงเหลือ (0–100%) ให้ครบ";return}
+  try{localStorage.setItem("gen-bat-ah",ah)}catch(e){}
+  const rem=ah*p/100,h=rem/a,m=Math.round(h*60),e=new Date(Date.now()+m*60000);
+  const t=String(e.getHours()).padStart(2,"0")+":"+String(e.getMinutes()).padStart(2,"0");
+  out.innerHTML=`<div style="font-size:1.25rem;font-weight:700">⏱️ ใช้งานได้อีก ${Math.floor(m/60)} ชั่วโมง ${m%60} นาที</div>🕒 คาดว่าแบตหมดประมาณ ${t} น. (คำนวณจากโหลดคงที่)`}
+$("#bat").onclick=()=>{let c="";try{c=localStorage.getItem("gen-bat-ah")||""}catch(e){}$("#b_ah").value=$("#b_ah").value||c||21;batCalc();$("#ov4").classList.add("on")};
+["b_ah","b_a","b_p"].forEach(i=>$("#"+i).addEventListener("input",batCalc));
+$("#b_close").onclick=()=>$("#ov4").classList.remove("on");
+$("#ov4").onclick=e=>{if(e.target.id==="ov4")e.target.classList.remove("on")};
+const tileH=d=>{const p=(d||"").split("-");return p[2]?`<div class="dtile"><b>${+p[2]}</b><small>${MON[p[1]-1]} ${(+p[0]+543)%100}</small></div>`:`<div class="dtile"></div>`};
+const cardU=r=>{
+  const run=!r.fillOnly&&(r.minutes||0)>0,t=r.start&&r.end&&!r.fillOnly;
+  const mt=[t?`🕐 ${esc(r.start)}–${esc(r.end)}`:"",r.team?`👥 ${esc(r.team)}`:"",r.jb?`🔖 ${esc(r.jb)}`:"",(r.lvl!=null&&r.lvl!=="")?`📊 ${fmt(r.lvl,1)} ${esc(r.lvlUnit||"%")}`:""].filter(Boolean).join("<i>·</i>");
+  const title=(r.loc||r.node)?`${esc(r.loc||"")} ${esc(r.node||"")}`.trim():"⛽ เติมน้ำมันอย่างเดียว";
+  const money=(r.fuel?esc(r.fuel):"")+(r.fuel&&r.amount?" · ":"")+(r.amount?fmt(r.amount,0)+" บาท":"");
+  const foot=run?`<b>${hm(r.minutes)}</b><small>ใช้ ${fmt(usedOf(r),2)} ลิตร</small>`+((r.filled||r.amount)?`<small>⛽ เติม ${fmt(r.filled,1)} ลิตร${r.fuel?` (${esc(r.fuel)})`:""}${r.amount?` · ${fmt(r.amount,0)} บาท`:""}</small>`:""):`<b>⛽ ${fmt(r.filled,1)} ลิตร</b>`+(money?`<small>${money}</small>`:"");
+  return `<div class="card" data-id="${r.id}" style="--c:${COL[r.area]||COL["ทั้งหมด"]}">${tileH(r.date)}<div class="cbody"><div class="r1"><span class="tag">${esc(r.area)}</span><span class="ttl2">${title}</span></div>${mt?`<div class="meta">${mt}</div>`:""}${r.note?`<div class="note2">📝 ${esc(r.note)}</div>`:""}</div><div class="cfoot">${foot}</div></div>`};
+const cardC=c=>{
+  const ck=c.ck||[],ok=ck.filter(Boolean).length,bad=ITEMS.filter((t,i)=>!ck[i]);
+  const mt=[c.inspector?`👤 ${esc(c.inspector)}`:"",(c.level!==""&&c.level!=null)?`🛢️ ${fmt(c.level,0)}%`:"",c.oil?"♻️ เปลี่ยนน้ำมันเครื่อง":"",(c.hours!==""&&c.hours!=null)?`⏱️ สะสม ${fmt(c.hours,1)} ชม.`:""].filter(Boolean).join("<i>·</i>");
+  return `<div class="card" data-cid="${c.id}" style="--c:${COL[c.area]||COL["ทั้งหมด"]}">${tileH(c.date)}<div class="cbody"><div class="r1"><span class="tag">${esc(c.area)}</span><span class="ttl2">🔧 ตรวจเช็กเครื่องปั่นไฟ</span></div>${mt?`<div class="meta">${mt}</div>`:""}${bad.length?`<div class="note2 bad">⚠️ ยังไม่ผ่าน: ${bad.map(esc).join(", ")}</div>`:""}${c.summary?`<div class="note2">📝 ${esc(c.summary)}</div>`:""}</div><div class="cfoot"><b>ผ่าน ${ok}/${ITEMS.length}</b><small>รายการ</small></div></div>`};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const setH=(el,h)=>{if(el._h===h)return false;el._h=h;el.innerHTML=h;return true};
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function burst(n,emo){if(calm())return;emo=emo||["🎉","✨","💚","⚡","🔋"];const f=$("#fx");for(let i=0;i<n;i++){const s=document.createElement("span");s.textContent=emo[i%emo.length];s.style.left=(8+Math.random()*84)+"%";s.style.setProperty("--dx",(Math.random()*180-90)+"px");s.style.setProperty("--r",(Math.random()*720-360)+"deg");s.style.animationDelay=(Math.random()*.25)+"s";s.style.fontSize=(14+Math.random()*14)+"px";f.appendChild(s);setTimeout(()=>s.remove(),2200)}}
+function countUp(){if(calm())return;document.querySelectorAll("#stats .stat b").forEach(b=>{const t=b.textContent,m=/^([\d,]*\.?\d+)(.*)$/.exec(t);if(!m)return;const v=parseFloat(m[1].replace(/,/g,"")),dec=(m[1].split(".")[1]||"").length,suf=m[2],t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/600),e=1-Math.pow(1-k,3);b.textContent=(v*e).toLocaleString("th-TH",{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;if(k<1)requestAnimationFrame(step);else b.textContent=t};requestAnimationFrame(step)})}
+function ckProg(){const n=[...document.querySelectorAll("#ck_items input")].filter(x=>x.checked).length,b=$("#c_bar");b.style.width=(n/9*100)+"%";b.style.background=n===9?"#2b8a3e":n>=5?"#f08c00":"#e03131";$("#c_pt").textContent=n+"/9"+(n===9?" 🎉":"")}
+const SM=(list,fill,amt)=>{const L=list.find(r=>r.lvl!=null&&r.lvl!=="");return[["🔢",list.length+" ครั้ง","จำนวนครั้งที่บันทึก"],["🛢️",L?fmt(L.lvl,1)+" "+(L.lvlUnit||"%"):"-","ปริมาณน้ำมันล่าสุด"+(L?" ("+dstr(L.date)+")":"")],["⛽",fmt(fill,1)+" ลิตร","น้ำมันที่เติมรวม"],["💰",fmt(amt,0)+" บาท","จำนวนเงินรวม"]]};
+const CAREAS=AREAS.filter(a=>a!=="ชุมสาย");
+const ITEMS=["ทำความสะอาดภายนอก","ตรวจจุดยึดและน๊อต","เช็คระบบเชื้อเพลิง","ทดสอบรันเครื่อง 10-15 นาที","ทดสอบการจ่ายไฟ","วัดแรงดันไฟ 220 V","ตรวจกรองอากาศ","ตรวจน้ำมันเครื่อง","ตรวจหัวเทียน"];
+const LS2="gen-checks-v1";
+const ls2Load=()=>{try{return JSON.parse(localStorage.getItem(LS2)||"[]")}catch(e){return[]}};
+const ls2Save=()=>{try{localStorage.setItem(LS2,JSON.stringify(chk))}catch(e){}};
+const todayS=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const lastChk=a=>chk.filter(c=>c.area===a&&c.oil).reduce((m,c)=>(c.date||"")>m?c.date:m,"");
+const hrs=a=>{const l=lastChk(a);return Math.round(rows.filter(r=>r.area===a&&(!l||(r.date||"")>l)).reduce((s,r)=>s+(r.minutes||0),0)/60*10)/10};
+$("#ck_items").innerHTML=ITEMS.map((t,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"> ${t}</label>`).join("");
+$("#c_area").innerHTML=CAREAS.map(a=>`<option>${a}</option>`).join("");
+$("#c_area").onchange=()=>{$("#sheet3").style.setProperty("--ac",COL[$("#c_area").value])};
+$("#ck_items").addEventListener("change",()=>{ckProg();buzz(8)});
+$("#c_all").onclick=()=>document.querySelectorAll("#ck_items input").forEach((x,i)=>setTimeout(()=>{x.checked=true;ckProg();buzz(6)},calm()?0:i*45));
+function oilInfo(){const ci=$("#c_info");if($("#c_oil").checked){ci.classList.remove("pulse");void ci.offsetWidth;ci.classList.add("pulse");buzz(12)}$("#c_info").textContent=$("#c_oil").checked?"♻️ เมื่อบันทึก ชั่วโมงสะสมของพื้นที่นี้จะเริ่มนับใหม่จาก 0":"ℹ️ ไม่ได้เปลี่ยนน้ำมันเครื่อง ชั่วโมงสะสมจะนับต่อไป"}
+$("#c_oil").onchange=oilInfo;
+$("#c_cancel").onclick=()=>$("#ov3").classList.remove("on");
+$("#ov3").onclick=e=>{if(e.target.id==="ov3")e.target.classList.remove("on")};
+$("#seg").onclick=e=>{const b=e.target.closest("button");if(b){view=b.dataset.v;render()}};
+$("#mon").onchange=e=>{month=e.target.value||month;render()};
+$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(b)openChk(b.dataset.id||null,b.dataset.a)};
+function renderChk(){
+  $("#mon").value=month;
+  const m=chk.filter(c=>c.month===month);
+  {const nd=CAREAS.filter(a=>m.some(x=>x.area===a)).length;$("#mp_t").textContent=`ตรวจแล้ว ${nd}/${CAREAS.length} จังหวัด${nd===CAREAS.length?" ✅ ครบแล้ว":""}`;$("#mp_b").style.width=(nd/CAREAS.length*100)+"%";$("#mp_b").style.background=nd===CAREAS.length?"#2b8a3e":"#0b7285"}
+  $("#chips").innerHTML=CAREAS.map(a=>{const c=m.find(x=>x.area===a);return `<button class="chip ${c?"done":""}" data-a="${a}" data-id="${c?c.id:""}" style="--c:${COL[a]}"><b>${a}</b><span>${c?"✓ ตรวจแล้ว "+dstr(c.date):"ยังไม่ตรวจ · แตะเพื่อบันทึก"}<br>⏱️ สะสม ${fmt(hrs(a),1)} ชม.</span></button>`}).join("");
+  const k=q.trim().toLowerCase();
+  const list=m.filter(c=>(area==="ทั้งหมด"||c.area===area)&&(!k||[c.inspector,c.summary].join(" ").toLowerCase().includes(k))).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  $("#list").innerHTML=!ready?'<div class="empty">กำลังโหลด…</div>':list.length?list.map(cardC).join(""):'<div class="empty">ยังไม่มีรายการตรวจเช็กในเดือนนี้<br>แตะชื่อพื้นที่ด้านบนหรือปุ่ม ＋ เพื่อบันทึก</div>';
+}
+function openChk(id,a){
+  editCid=id;const r=chk.find(x=>x.id===id)||{};
+  $("#ct").textContent=id?"แก้ไขการตรวจเช็ก":"แบบตรวจเช็กเครื่องปั่นไฟ";
+  const ar=r.area||a||(area!=="ทั้งหมด"?area:CAREAS[0]);
+  $("#c_area").value=ar;$("#sheet3").style.setProperty("--ac",COL[ar]);
+  $("#c_date").value=r.date||(month===todayS().slice(0,7)?todayS():month+"-01");
+  $("#c_insp").value=r.inspector||"";$("#c_level").value=r.level??"";
+  document.querySelectorAll("#ck_items input").forEach((x,i)=>x.checked=!!(r.ck||[])[i]);ckProg();
+  $("#c_oil").checked=!!r.oil;oilInfo();$("#c_sum").value=r.summary||"";$("#c_del").style.display=id?"block":"none";$("#ov3").classList.add("on");
+}
+$("#c_save").onclick=async()=>{
+  const date=$("#c_date").value,insp=$("#c_insp").value.trim();
+  if(!date)return toast("กรุณาเลือกวันที่ตรวจ");if(!insp)return toast("กรุณาใส่ชื่อผู้ตรวจ");
+  const old=chk.find(x=>x.id===editCid)||{},l=$("#c_level").value,h=editCid?(old.hours==null?"":old.hours):hrs($("#c_area").value);
+  const rec={area:$("#c_area").value,date,month:date.slice(0,7),inspector:insp,hours:h===""?"":+h,level:l===""?"":+l,
+    ck:[...document.querySelectorAll("#ck_items input")].map(x=>x.checked),summary:$("#c_sum").value.trim(),oil:$("#c_oil").checked,ts:old.ts||Date.now()};
+  const id=editCid||"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  try{
+    if(col2)await col2.doc(id).set(rec);
+    else{const o={...rec,id},i=chk.findIndex(x=>x.id===id);i<0?chk.push(o):chk[i]=o;ls2Save()}
+    month=rec.month;area=rec.area;$("#ov3").classList.remove("on");render();toast("บันทึกแล้ว ✓");buzz(25);
+    const dn=new Set(chk.filter(c=>c.month===rec.month).map(c=>c.area));dn.add(rec.area);
+    if(CAREAS.every(a=>dn.has(a))){burst(48);toast("🎉 ตรวจครบทุกจังหวัดแล้ว!")}else if(rec.ck.every(Boolean))burst(24);
+  }catch(err){toast("บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง")}
+};
+$("#c_del").onclick=async()=>{
+  if(!confirm("ลบรายการตรวจเช็กนี้?"))return;
+  try{if(col2)await col2.doc(editCid).delete();else{chk=chk.filter(x=>x.id!==editCid);ls2Save()}
+    $("#ov3").classList.remove("on");render();toast("ลบแล้ว")}catch(e){toast("ลบไม่สำเร็จ")}
+};
+async function plainExport(){
+  const dl=window.claude&&await claude.use("downloads");
+  if(!dl||!window.XLSX)return toast("ส่งออก Excel ไม่พร้อมใช้งาน");
+  const H=["วันที่ใช้","เลข JB","Location","ชื่อสถานที่/Node","ทีม","เริ่ม","สิ้นสุด","ใช้เวลา (นาที)","น้ำมันที่ใช้ (ลิตร)","ประเภทน้ำมัน","เติมกี่ลิตร","จำนวนกี่บาท","หมายเหตุ","ปริมาณน้ำมันล่าสุด"];
+  const wb=XLSX.utils.book_new();
+  (area==="ทั้งหมด"?AREAS:[area]).forEach(a=>{
+    const l=rows.filter(r=>r.area===a&&inF(r)).sort((x,y)=>(x.date||"").localeCompare(y.date||"")||(x.ts||0)-(y.ts||0));
+    const aoa=[H,...l.map(r=>[r.date,r.jb,r.loc,r.fillOnly&&!r.node?"เติมน้ำมันอย่างเดียว":r.node,r.team,r.start,r.end,r.minutes,+usedOf(r).toFixed(2),r.fuel,r.filled||0,r.amount||0,r.note,r.lvl!=null?r.lvl+" "+(r.lvlUnit||"%"):""])];
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=[12,14,10,26,14,8,8,12,14,16,12,12,28,18].map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(wb,ws,a);
+  });
+  const cs=chk.slice().sort((x,y)=>(x.date||"").localeCompare(y.date||"")||AREAS.indexOf(x.area)-AREAS.indexOf(y.area));
+  const w2=XLSX.utils.aoa_to_sheet([["เดือน","วันที่ตรวจ","ผู้ตรวจ","พื้นที่","ชั่วโมงสะสม","ระดับน้ำมัน (%)",...ITEMS,"เปลี่ยนน้ำมันเครื่อง","สรุปผลดำเนินการ"],...cs.map(c=>[c.month,c.date,c.inspector,c.area,c.hours,c.level,...ITEMS.map((t,i)=>(c.ck||[])[i]?"✓":"✗"),c.oil?"✓":"",c.summary])]);
+  w2["!cols"]=[9,12,14,10,12,14,...ITEMS.map(()=>16),14,30].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w2,"ตรวจเช็กรายเดือน");
+  try{await dl.save({filename:`รายงานเครื่องปั่นไฟ-${area}.xlsx`,data:XLSX.write(wb,{bookType:"xlsx",type:"array"})})}catch(e){}
+}
+const XL_TIPS="ข้อควรปฏิบัติเพิ่มเติม\n1. หากชั่วโมงทำงานสะสมครบ 50-100 ชม. ให้ทำการเปลี่ยนถ่ายน้ำมันเครื่องทันที\n2. ทุกครั้งที่สตาร์ทเครื่อง ให้ลองต่ออุปกรณ์ไฟฟ้า (Load) เพื่อเช็คการจ่ายกระแส\n3. หากพบเสียงดังผิดปกติหรือควันดำ ให้หยุดเครื่องและตรวจสอบระบบหัวเทียนหรือกรองอากาศ\n4. เมื่อรันเสร็จควรเติมน้ำมันให้เต็มถังเพื่อลดการเกิดความชื้นภายในถังน้ำมัน\n5. น้ำมันเครื่องที่ใช้ ชนิดเครื่องยนต์เบนซิน 4 จังหวะ เท่านั้น!!";
+const XL_CODE={"ปัตตานี":"BBT4007751","ยะลา":"BBT4008263","นราธิวาส":"T10887","เบตง":"BBT4007411","ชุมสาย":"BBT4030507"};
+const XL_TB={"ปัตตานี":"PTN","ยะลา":"YLA","นราธิวาส":"NWT","เบตง":"BTG","ชุมสาย":"SMS"};
+const XL_ITEMS=["ทำความสะอาดภายนอก","ตรวจจุดยึดและน๊อต","เช็คระบบเชื้อเพลิง","การสอบการรันเครื่อง 10-15 นาที","ทดสอบการจ่ายไฟ","ตรวจวัดระดับแรงดันไฟ 220 V","ตรวจเช็คกรองอากาศ","ตรวจเชคน้ำมันเครื่อง","ตรวจเช็คหัวเทียน"];
+async function buildStyledXlsx(EJ,srcRows,srcChk,areaSel,inFilter){
+  const FONT="Tahoma",LASTR=1000,DATEF="[$-1070000]d/m/yyyy;@",TEAL="0B7285",IND="364FC7";
+  const hex=h=>String(h).replace("#","").toUpperCase();
+  const argb=h=>"FF"+hex(h);
+  const mix=(h,f)=>[0,2,4].map(i=>Math.round(parseInt(hex(h).substr(i,2),16)*(1-f)+255*f).toString(16).padStart(2,"0")).join("").toUpperCase();
+  const dim=(h,k)=>[0,2,4].map(i=>Math.round(parseInt(hex(h).substr(i,2),16)*k).toString(16).padStart(2,"0")).join("").toUpperCase();
+  const solid=h=>({type:"pattern",pattern:"solid",fgColor:{argb:argb(h)}});
+  const dxf=h=>({type:"pattern",pattern:"solid",bgColor:{argb:argb(h)}});
+  const fnt=(sz,b,c)=>({name:FONT,size:sz,bold:!!b,color:{argb:argb(c||"1B2430")}});
+  const sd=c=>({style:"thin",color:{argb:argb(c)}});
+  const BOX={top:sd("D5DAE1"),left:sd("D5DAE1"),bottom:sd("D5DAE1"),right:sd("D5DAE1")};
+  const HBOX={top:sd("FFFFFF"),left:sd("FFFFFF"),bottom:sd("FFFFFF"),right:sd("FFFFFF")};
+  const dte=s=>{const p=String(s).split("-").map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]))};
+  const ser=s=>s?Date.parse(s+"T00:00:00Z")/86400000+25569:0;
+  const tm=s=>{if(!s)return null;const p=s.split(":").map(Number);return (p[0]*60+p[1])/1440};
+  const mn=(s,e)=>{if(!s||!e)return 0;const a=s.split(":").map(Number),b=e.split(":").map(Number);let m=b[0]*60+b[1]-a[0]*60-a[1];return m<0?m+1440:m};
+  const L=n=>{let s="";while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+  const q=n=>"'"+n+"'";
+  const cmp=(x,y)=>(x.date||"").localeCompare(y.date||"")||(x.ts||0)-(y.ts||0);
+  const areas=areaSel==="ทั้งหมด"?AREAS.slice():[areaSel];
+  const withChecks=areaSel!=="ชุมสาย";
+  const checks=withChecks?srcChk.filter(c=>c.area!=="ชุมสาย"&&(areaSel==="ทั้งหมด"||c.area===areaSel)).sort(cmp):[];
+  const CHK="ตรวจเช็กรายเดือน";
+  const wb=new EJ.Workbook();wb.creator="Hareef";
+  const mkWs=(name,hdrRow,o)=>{if(hdrRow)o.pageSetup.printTitlesRow=hdrRow+":"+hdrRow;return wb.addWorksheet(name,o)};
+  const mkSheet=(name,color,zoom,hdrRow)=>mkWs(name,hdrRow,{properties:{tabColor:{argb:argb(color)}},views:[Object.assign({showGridLines:false,zoomScale:zoom},hdrRow?{state:"frozen",ySplit:hdrRow}:{})],pageSetup:{paperSize:9,orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true}});
+  const banner=(ws,ncol,title,sub,color)=>{
+    ws.mergeCells(1,1,1,ncol);const a=ws.getCell(1,1);a.value=title;a.font=fnt(16,true,"FFFFFF");a.fill=solid(color);a.alignment={vertical:"middle",horizontal:"left",indent:1};ws.getRow(1).height=30;
+    ws.mergeCells(2,1,2,ncol);const b=ws.getCell(2,1);b.value=sub;b.font=fnt(9,false,"FFFFFF");b.fill=solid(dim(color,0.82));b.alignment={vertical:"middle",horizontal:"left",indent:1};ws.getRow(2).height=16;
+  };
+  const cards=(ws,groups,items,color,rl,rv)=>{
+    groups.forEach((g,i)=>{const a=g[0],b=g[1],it=items[i];
+      if(b>a){ws.mergeCells(rl,a,rl,b);ws.mergeCells(rv,a,rv,b)}
+      const lc=ws.getCell(rl,a),vc=ws.getCell(rv,a);lc.value=it.label;vc.value={formula:it.f,result:it.r};vc.numFmt=it.nf;
+      lc.font=fnt(8.5,false,"52606D");lc.alignment={vertical:"bottom",horizontal:"left",indent:1};lc.fill=solid(mix(color,0.9));
+      vc.font=fnt(14,true,color);vc.alignment={vertical:"middle",horizontal:"left",indent:1};vc.fill=solid(mix(color,0.9));
+      lc.border={left:{style:"medium",color:{argb:argb(color)}},top:sd(mix(color,0.6))};vc.border={left:{style:"medium",color:{argb:argb(color)}},bottom:sd(mix(color,0.6))};
+    });ws.getRow(rl).height=15;ws.getRow(rv).height=26;
+  };
+  const stats={};
+  const sm=mkSheet("สรุปภาพรวม",TEAL,100,0);
+  areas.forEach(a=>{
+    const color=hex(COL[a]),gen=a==="ชุมสาย",data=srcRows.filter(r=>r.area===a&&inFilter(r)).sort(cmp);
+    const ws=mkSheet(a,color,gen?100:90,6);
+    const H=gen?["วันที่","เลข JB","Location","Node / สถานที่","ทีม","ปริมาณน้ำมัน\nล่าสุด","หน่วย","ประเภท\nน้ำมัน","เติมกี่ลิตร","จำนวนกี่บาท","หมายเหตุ"]
+              :["วันที่ใช้","เลข JB","Location","Node / สถานที่","ทีม","เริ่ม","สิ้นสุด","ใช้เวลา\n(ชม:นาที)","คิดเป็นเวลา\n(นาที)","น้ำมันที่ใช้\n(ลิตร)","ประเภท\nน้ำมัน","เติมกี่ลิตร","จำนวนกี่บาท","หมายเหตุ"];
+    const W=gen?[10.5,13,9.5,21,12,11,7,13,10,11,22]:[10.5,13,9.5,21,12,7.5,7.5,8.5,8.5,9.5,13,9.5,10.5,22];
+    const NF=gen?[DATEF,null,null,null,null,'#,##0.0;-#,##0.0;"-"',null,null,'#,##0.00;-#,##0.00;"-"','#,##0.00;-#,##0.00;"-"',null]
+                :[DATEF,null,null,null,null,'h:mm;;"-"','h:mm;;"-"','[h]:mm;;"-"','#,##0;-#,##0;"-"','0.00;-0.00;"-"',null,'#,##0.00;-#,##0.00;"-"','#,##0.00;-#,##0.00;"-"',null];
+    const AL=gen?["center","center","center","left","center","right","center","center","right","right","left"]
+                :["center","center","center","left","center","center","center","center","center","right","center","right","right","left"];
+    const WRAP=gen?[3,10]:[3,13];
+    const nc=H.length,first=7,last=Math.max(first,first+data.length-1),LIM=Math.max(LASTR,last+500);
+    H.forEach((h,i)=>{ws.getColumn(i+1).width=W[i]});
+    const body=data.map(r=>{
+      const node=r.node||(r.fillOnly&&!gen?"เติมน้ำมันอย่างเดียว":null);
+      if(gen)return[dte(r.date),r.jb||null,r.loc||null,node,r.team||null,(r.lvl==null||r.lvl==="")?null:+r.lvl,(r.lvl==null||r.lvl==="")?null:(r.lvlUnit||"%"),r.fuel||null,+r.filled||0,+r.amount||0,r.note||null];
+      return[dte(r.date),r.jb||null,r.loc||null,node,r.team||null,tm(r.start),tm(r.end),null,null,null,r.fuel||null,+r.filled||0,+r.amount||0,r.note||null];
+    });
+    if(!body.length)body.push(H.map(()=>null));
+    ws.addTable({name:"tbl"+XL_TB[a],ref:"A6",headerRow:true,totalsRow:false,style:{theme:"TableStyleLight1",showRowStripes:false},columns:H.map(h=>({name:h,filterButton:true})),rows:body});
+    const st={n:data.length,hours:0,used:0,filled:0,amt:0,last:""};
+    data.forEach((r,i)=>{
+      const rr=first+i,m=r.fillOnly?0:mn(r.start,r.end),has=!!(r.start&&r.end);
+      if(!gen){
+        ws.getCell(rr,8).value={formula:`IF(OR(F${rr}="",G${rr}=""),"",MOD(G${rr}-F${rr},1))`,result:has?m/1440:""};
+        ws.getCell(rr,9).value={formula:`IF(H${rr}="","",ROUND(H${rr}*1440,0))`,result:has?m:""};
+        ws.getCell(rr,10).value={formula:`IF(I${rr}="","",0.5*2.9*(I${rr}/60))`,result:has?m/60*1.45:""};
+        if(has){st.hours+=m/60;st.used+=m/60*1.45}
+      }
+      st.filled+=+r.filled||0;st.amt+=+r.amount||0;if((r.date||"")>st.last)st.last=r.date||"";
+    });
+    for(let rr=first;rr<=last;rr++){
+      const r=data[rr-first];let lines=1;
+      for(let c=1;c<=nc;c++){
+        const cell=ws.getCell(rr,c);cell.font=fnt(10);cell.border=BOX;
+        cell.alignment={horizontal:AL[c-1],vertical:"middle",wrapText:WRAP.indexOf(c-1)>=0};
+        if(NF[c-1])cell.numFmt=NF[c-1];
+        if(r&&WRAP.indexOf(c-1)>=0){const t=String(cell.value==null?"":cell.value);lines=Math.max(lines,Math.ceil(t.length/(W[c-1]*1.05)))}
+      }
+      ws.getRow(rr).height=Math.max(21,15*lines+6);
+    }
+    H.forEach((h,i)=>{const c=ws.getCell(6,i+1);const refuel=gen?(i===8||i===9):(i===11||i===12);
+      c.fill=solid(refuel?"E8890C":color);c.font=fnt(9.5,true,"FFFFFF");c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.border=HBOX});
+    ws.getRow(6).height=48;ws.getRow(5).height=5;
+    banner(ws,nc,`⚡  รายงานการใช้เครื่องปั่นไฟ  |  ${a}`,`รหัส ${XL_CODE[a]}   ·   แก้ไขข้อมูลในตารางได้โดยตรง เวลา/น้ำมันที่ใช้คำนวณอัตโนมัติ   ·   กรอง/เรียงได้ที่หัวตาราง   ·   หัวตารางสีส้ม = การเติมน้ำมัน   ·   วันที่สีแดง = วันที่ในอนาคต`,color);
+    const rg=c=>`$${L(c)}$${first}:$${L(c)}$${LIM}`;
+    if(gen){
+      const lv=data.filter(r=>r.lvl!=null&&r.lvl!=="").pop();
+      cards(ws,[[1,3],[4,6],[7,9],[10,11]],[
+        {label:"จำนวนรายการ",f:`SUBTOTAL(103,${rg(1)})`,r:data.length,nf:'0 "รายการ"'},
+        {label:"ปริมาณน้ำมันล่าสุด",f:`IFERROR(LOOKUP(2,1/(${rg(6)}<>""),${rg(6)})&" "&LOOKUP(2,1/(${rg(6)}<>""),${rg(7)}),"-")`,r:lv?`${+lv.lvl} ${lv.lvlUnit||"%"}`:"-",nf:"General"},
+        {label:"น้ำมันที่เติม",f:`SUBTOTAL(109,${rg(9)})`,r:st.filled,nf:'#,##0.0 "ลิตร"'},
+        {label:"จำนวนเงินรวม",f:`SUBTOTAL(109,${rg(10)})`,r:st.amt,nf:'#,##0.00 "บาท"'}],color,3,4);
+    }else{
+      cards(ws,[[1,3],[4,5],[6,9],[10,11],[12,14]],[
+        {label:"จำนวนรายการ",f:`SUBTOTAL(103,${rg(1)})`,r:data.length,nf:'0 "รายการ"'},
+        {label:"ชั่วโมงเดินเครื่อง",f:`SUBTOTAL(109,${rg(9)})/60`,r:st.hours,nf:'#,##0.0 "ชม."'},
+        {label:"น้ำมันที่ใช้ (ประมาณ)",f:`SUBTOTAL(109,${rg(10)})`,r:st.used,nf:'#,##0.0 "ลิตร"'},
+        {label:"น้ำมันที่เติม",f:`SUBTOTAL(109,${rg(12)})`,r:st.filled,nf:'#,##0.0 "ลิตร"'},
+        {label:"จำนวนเงินรวม",f:`SUBTOTAL(109,${rg(13)})`,r:st.amt,nf:'#,##0.00 "บาท"'}],color,3,4);
+    }
+    const lastCol=L(nc),rf=gen?"I":"L",rt=gen?"J":"M";
+    ws.addConditionalFormatting({ref:`A${first}:A${LIM}`,rules:[{type:"expression",priority:1,formulae:[`AND(ISNUMBER($A${first}),$A${first}>TODAY())`],style:{fill:dxf("FFD6D6"),font:{color:{argb:argb("C92A2A")},bold:true}}}]});
+    ws.addConditionalFormatting({ref:`${rf}${first}:${rt}${LIM}`,rules:[{type:"expression",priority:2,formulae:[`AND(ISNUMBER($${rf}${first}),$${rf}${first}>0)`],style:{fill:dxf("FFE69C"),font:{color:{argb:argb("7A4A00")},bold:true}}}]});
+    ws.addConditionalFormatting({ref:`A${first}:${lastCol}${LIM}`,rules:[{type:"expression",priority:3,formulae:[`AND(COUNTA($A${first}:$D${first})>0,MOD(ROW(),2)=0)`],style:{fill:dxf(mix(color,0.93))}}]});
+    const fc=gen?"H":"K";
+    ws.dataValidations.add(`${fc}${first}:${fc}${LIM}`,{type:"list",allowBlank:true,showErrorMessage:false,formulae:['"แก๊สโซฮอล์ 95,แก๊สโซฮอล์ 91,ดีเซล,อื่นๆ"']});
+    stats[a]=st;
+  });
+  if(withChecks){
+    const ws=mkSheet(CHK,IND,90,0);
+    const H=["เดือน","วันที่ตรวจ","ชื่อผู้ตรวจ","พื้นที่","ชั่วโมงสะสม","ระดับน้ำมัน"].concat(XL_ITEMS,["เปลี่ยนน้ำมันเครื่อง","สรุปผลดำเนินการ","ผลการตรวจ"]);
+    const W=[9,11,13,10,9,9,10,10,10,10,10,10,10,10,10,12,24,15];
+    W.forEach((w,i)=>{ws.getColumn(i+1).width=w});
+    const nc=H.length,H0=5,first=6,last=H0+Math.max(checks.length,1),LIM=Math.max(LASTR,last+300);
+    const body=checks.map(c=>[c.month,dte(c.date),c.inspector||null,c.area,(c.hours===""||c.hours==null)?null:+c.hours,(c.level===""||c.level==null)?null:+c.level/100].concat(XL_ITEMS.map((t,i)=>(c.ck||[])[i]?"✓":"✗"),[c.oil?"✓":null,c.summary||null,null]));
+    if(!body.length)body.push(H.map(()=>null));
+    ws.addTable({name:"tblChk",ref:"A"+H0,headerRow:true,totalsRow:false,style:{theme:"TableStyleLight1",showRowStripes:false},columns:H.map(h=>({name:h,filterButton:true})),rows:body});
+    checks.forEach((c,i)=>{const rr=first+i,bad=XL_ITEMS.filter((t,k)=>!(c.ck||[])[k]).length;
+      ws.getCell(rr,18).value={formula:`IF(COUNTA($B${rr}:$D${rr})=0,"",IF($B${rr}="","รอตรวจ",IF(COUNTIF(G${rr}:O${rr},"✗")=0,"ผ่านทั้งหมด","ไม่ผ่าน "&COUNTIF(G${rr}:O${rr},"✗")&" ข้อ")))`,result:bad===0?"ผ่านทั้งหมด":"ไม่ผ่าน "+bad+" ข้อ"}});
+    for(let rr=first;rr<=last;rr++){
+      for(let c=1;c<=nc;c++){const cell=ws.getCell(rr,c);cell.font=(c>=7&&c<=16)?fnt(11,true):fnt(10);cell.border=BOX;
+        cell.alignment={horizontal:(c===3||c===17)?"left":"center",vertical:"middle",wrapText:c===17};
+        if(c===2)cell.numFmt=DATEF;if(c===5)cell.numFmt='#,##0.0;-#,##0.0;"-"';if(c===6)cell.numFmt="0%"}
+      ws.getRow(rr).height=22;
+    }
+    H.forEach((h,i)=>{const c=ws.getCell(H0,i+1);c.fill=solid(IND);c.font=fnt(9.5,true,"FFFFFF");c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.border=HBOX});
+    ws.getRow(H0).height=66;ws.getRow(4).height=5;
+    banner(ws,nc,"🔧  แบบตรวจเช็กเครื่องปั่นไฟรายเดือน","เลือก ✓ ผ่าน / ✗ ไม่ผ่าน จากรายการแบบเลื่อนลง   ·   ช่อง “ผลการตรวจ” สรุปให้อัตโนมัติ   ·   พิมพ์แถวใหม่ต่อท้ายตารางได้เลย",IND);
+    ws.mergeCells(3,1,3,nc);const t=ws.getCell(3,1);t.value=XL_TIPS;t.font=fnt(9.5,false,"5C3D00");t.fill=solid("FFF4DC");t.alignment={wrapText:true,vertical:"middle",horizontal:"left",indent:1};ws.getRow(3).height=92;
+    ws.dataValidations.add(`G${first}:P${LIM}`,{type:"list",allowBlank:true,showErrorMessage:false,formulae:['"✓,✗"']});
+    let pr=1;
+    ws.addConditionalFormatting({ref:`G${first}:P${LIM}`,rules:[{type:"cellIs",operator:"equal",priority:pr++,formulae:['"✓"'],style:{fill:dxf("DFF3E4"),font:{color:{argb:argb("2B8A3E")},bold:true}}},{type:"cellIs",operator:"equal",priority:pr++,formulae:['"✗"'],style:{fill:dxf("FFE3E3"),font:{color:{argb:argb("E03131")},bold:true}}}]});
+    ws.addConditionalFormatting({ref:`R${first}:R${LIM}`,rules:[{type:"expression",priority:pr++,formulae:[`LEFT($R${first},3)="ผ่า"`],style:{font:{color:{argb:argb("2B8A3E")},bold:true}}},{type:"expression",priority:pr++,formulae:[`LEFT($R${first},3)="ไม่ผ"`],style:{font:{color:{argb:argb("E03131")},bold:true}}},{type:"expression",priority:pr++,formulae:[`$R${first}="รอตรวจ"`],style:{font:{color:{argb:argb("D9480F")},bold:true}}}]});
+    AREAS.filter(x=>x!=="ชุมสาย").forEach(x=>ws.addConditionalFormatting({ref:`D${first}:D${LIM}`,rules:[{type:"cellIs",operator:"equal",priority:pr++,formulae:[`"${x}"`],style:{font:{color:{argb:argb(hex(COL[x]))},bold:true}}}]}));
+    ws.addConditionalFormatting({ref:`A${first}:F${LIM}`,rules:[{type:"expression",priority:pr++,formulae:[`AND(COUNTA($B${first}:$D${first})>0,MOD(ROW(),2)=0)`],style:{fill:dxf(mix(IND,0.93))}}]});
+  }
+  [16,13,16,17,17,17,15,15].forEach((w,i)=>{sm.getColumn(i+1).width=w});
+  banner(sm,8,"⚡  สรุปรายงานการใช้เครื่องปั่นไฟ","ตัวเลขทั้งหมดคำนวณอัตโนมัติจากชีตรายพื้นที่และชีตตรวจเช็ก — ไม่ต้องกรอกในหน้านี้",TEAL);
+  sm.getRow(3).height=8;
+  const HR=8,r1=HR+1,rN=HR+areas.length,TR=rN+1;
+  ["พื้นที่","จำนวนรายการ","ชั่วโมงเดินเครื่อง","น้ำมันที่ใช้ (ลิตร)","น้ำมันที่เติม (ลิตร)","จำนวนเงิน (บาท)","ใช้งานล่าสุด","ตรวจเช็กล่าสุด"].forEach((h,i)=>{const c=sm.getCell(HR,i+1);c.value=h;c.fill=solid(TEAL);c.font=fnt(10,true,"FFFFFF");c.alignment={horizontal:"center",vertical:"middle",wrapText:true};c.border=HBOX});
+  sm.getRow(HR).height=34;
+  const lastChk={};checks.forEach(c=>{if(!lastChk[c.area]||c.date>lastChk[c.area])lastChk[c.area]=c.date});
+  const tot={n:0,hours:0,used:0,filled:0,amt:0,last:"",chk:""};
+  areas.forEach((a,i)=>{
+    const r=r1+i,s=stats[a],gen=a==="ชุมสาย",sn=q(a),rg=c=>`${sn}!$${L(c)}$7:$${L(c)}$${LASTR}`;
+    const cl=lastChk[a]||"";
+    const vals=[a,
+      {formula:`COUNT(${rg(1)})`,result:s.n},
+      gen?0:{formula:`SUM(${rg(9)})/60`,result:s.hours},
+      gen?0:{formula:`SUM(${rg(10)})`,result:s.used},
+      {formula:`SUM(${rg(gen?9:12)})`,result:s.filled},
+      {formula:`SUM(${rg(gen?10:13)})`,result:s.amt},
+      {formula:`MAX(${rg(1)})`,result:ser(s.last)},
+      withChecks?{formula:`SUMPRODUCT(MAX((${q(CHK)}!$D$6:$D$${LASTR}=$A${r})*(${q(CHK)}!$B$6:$B$${LASTR})))`,result:ser(cl)}:0];
+    vals.forEach((v,j)=>{const c=sm.getCell(r,j+1);c.value=v;c.border=BOX;c.font=fnt(10.5);c.alignment={horizontal:[0,1,6,7].indexOf(j)>=0?"center":"right",vertical:"middle"};if(i%2)c.fill=solid("F1F5F7")});
+    const a1=sm.getCell(r,1);a1.fill=solid(hex(COL[a]));a1.font=fnt(11,true,"FFFFFF");
+    sm.getRow(r).height=24;
+    tot.n+=s.n;tot.hours+=s.hours;tot.used+=s.used;tot.filled+=s.filled;tot.amt+=s.amt;if(s.last>tot.last)tot.last=s.last;if(cl>tot.chk)tot.chk=cl;
+  });
+  sm.getCell(TR,1).value="รวมทั้งหมด";
+  for(let c=2;c<=6;c++)sm.getCell(TR,c).value={formula:`SUM(${L(c)}${r1}:${L(c)}${rN})`,result:[0,0,tot.n,tot.hours,tot.used,tot.filled,tot.amt][c]};
+  sm.getCell(TR,7).value={formula:`MAX(G${r1}:G${rN})`,result:ser(tot.last)};
+  sm.getCell(TR,8).value={formula:`MAX(H${r1}:H${rN})`,result:ser(tot.chk)};
+  for(let c=1;c<=8;c++){const cell=sm.getCell(TR,c);cell.fill=solid(mix(TEAL,0.85));cell.font=fnt(11,true,TEAL);cell.border={top:{style:"medium",color:{argb:argb(TEAL)}},bottom:{style:"medium",color:{argb:argb(TEAL)}}};cell.alignment={horizontal:[1,2,7,8].indexOf(c)>=0?"center":"right",vertical:"middle"}}
+  sm.getRow(TR).height=26;
+  const SNF=[null,'#,##0;;"-"','#,##0.0;;"-"','#,##0.0;;"-"','#,##0.0;;"-"','#,##0.00;;"-"','[$-1070000]d/m/yyyy;;"-"','[$-1070000]d/m/yyyy;;"-"'];
+  for(let r=r1;r<=TR;r++)SNF.forEach((f,j)=>{if(f)sm.getCell(r,j+1).numFmt=f});
+  const tc=[[1,2,"จำนวนรายการ",`B${TR}`,tot.n,'#,##0 "รายการ"'],[3,4,"ชั่วโมงเดินเครื่อง",`C${TR}`,tot.hours,'#,##0.0 "ชม."'],[5,5,"น้ำมันที่ใช้",`D${TR}`,tot.used,'#,##0.0 "ลิตร"'],[6,6,"น้ำมันที่เติม",`E${TR}`,tot.filled,'#,##0.0 "ลิตร"'],[7,8,"จำนวนเงินรวม",`F${TR}`,tot.amt,'#,##0 "บาท"']];
+  cards(sm,tc.map(x=>[x[0],x[1]]),tc.map(x=>({label:x[2],f:x[3],r:x[4],nf:x[5]})),TEAL,4,5);
+  sm.getRow(6).height=8;sm.getRow(5).height=30;
+  sm.mergeCells(7,1,7,8);const t7=sm.getCell(7,1);t7.value="สรุปรายพื้นที่";t7.font=fnt(11,true,TEAL);sm.getRow(7).height=20;
+  return await wb.xlsx.writeBuffer();
+}
+
+async function saveXlsx(buf,name){const dl=await claude.use("downloads");if(!dl)throw new Error("no downloads");await dl.save({filename:name,data:buf})}
+let _ej=null;
+function loadEJ(){return _ej||(_ej=new Promise((ok,no)=>{if(window.ExcelJS)return ok(window.ExcelJS);const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";s.onload=()=>window.ExcelJS?ok(window.ExcelJS):no(new Error("no ExcelJS"));s.onerror=()=>{_ej=null;no(new Error("load"))};document.head.appendChild(s)}))}
+$("#xl").onclick=async()=>{
+  const bt=$("#xl");if(bt.disabled)return;bt.disabled=true;toast("⏳ กำลังสร้างไฟล์ Excel…");
+  try{const EJ=await loadEJ();const buf=await buildStyledXlsx(EJ,rows,chk,area,inF);await saveXlsx(buf,`รายงานเครื่องปั่นไฟ-${area}.xlsx`);toast("✅ ส่งออก Excel แล้ว");buzz(20)}
+  catch(e){console.error(e);toast("ใช้ไฟล์แบบเรียบแทน…");try{await plainExport()}catch(e2){toast("ส่งออกไม่สำเร็จ")}}
+  finally{bt.disabled=false}
+};
+render();
+</script></body></html>
